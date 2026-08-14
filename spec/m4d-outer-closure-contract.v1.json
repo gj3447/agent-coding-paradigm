@@ -1,0 +1,194 @@
+{
+  "schema_version": "m4d-outer-closure-contract/v1",
+  "contract_version": "flrh-m4d-outer-closure/1",
+  "status": "PROPOSED_PENDING_MEASUREMENT",
+  "profile_id": "flrh-m4d-single-effect-outer-closure/1",
+  "purpose": "Execute the authoritative outer-control reducer around one inherited M4C single-effect reference chain, reingest its confirmed ActionReceipt, and require independent evidence before a durable SUCCEEDED transition.",
+  "candidate_boundary": {
+    "designation": "BOUNDED_OUTER_CLOSURE_RUNTIME_CANDIDATE",
+    "engine_verdict": "DEFER",
+    "inherited_profile": "flrh-m4c-single-effect-reference/1",
+    "reusable_unit": "one closed-world statically composed single-effect outer-closure profile"
+  },
+  "runtime_units": [
+    "flrh_runtime_candidate.resolve_composition",
+    "flrh_control.step_control",
+    "flrh_runtime_candidate.control_store.ControlJournal",
+    "scripts.run_m4d_replay.run_outer_closure",
+    "flrh_kernel.step_f",
+    "flrh_logic.solve_l",
+    "flrh_lr_seam.project_lr",
+    "scripts.m4d_verifier"
+  ],
+  "composition": {
+    "resolver_version": "flrh-static-composition-resolver/1",
+    "contract_version": "flrh-runtime-composition/1",
+    "production_component_ids": {
+      "functional": "component:functional-python",
+      "logic": "component:logic-python",
+      "lr": "component:lr-python",
+      "reactive": "component:reactive-python",
+      "authority": "component:authority-python",
+      "effect": "component:production-effect-port",
+      "control_journal": "component:sqlite-control-journal",
+      "receipt_ingress": "component:m4d-receipt-ingress",
+      "completion_verifier": "component:m4d-independent-completion-verifier"
+    },
+    "runtime_component_ids": {
+      "functional": "component:functional-python",
+      "logic": "component:logic-python",
+      "lr": "component:lr-python",
+      "reactive": "component:reactive-python",
+      "authority": "component:authority-python",
+      "effect": "component:fake-adapter",
+      "control_journal": "component:sqlite-control-journal",
+      "receipt_ingress": "component:m4d-receipt-ingress",
+      "completion_verifier": "component:m4d-independent-completion-verifier"
+    },
+    "substitutions": {
+      "effect": ["component:production-effect-port", "component:fake-adapter"]
+    },
+    "required_ports": [
+      "functional",
+      "logic",
+      "lr",
+      "reactive",
+      "authority",
+      "effect",
+      "control_journal",
+      "receipt_ingress",
+      "completion_verifier"
+    ],
+    "substitutable_ports": [
+      "control_journal",
+      "effect",
+      "receipt_ingress"
+    ],
+    "resolution": "closed_world_static",
+    "production_profile_is_trusted_root": true,
+    "resolver_proves_behavioral_independence": false,
+    "contract_and_capabilities_must_match_exactly": true,
+    "enumerated_substitutions_only": true,
+    "unchanged_component_id_must_preserve_implementation_identity": true,
+    "effect_producer_must_differ_from_completion_verifier": true,
+    "effect_producer_implementation_or_bound_owner_must_not_alias_completion_verifier": true,
+    "declared_capabilities_must_be_callable": true,
+    "receipt_schema": "ResolvedCompositionReceipt"
+  },
+  "outer_control": {
+    "source": "spec/run-fsm.v1.json",
+    "reducer": "flrh_control.step_control",
+    "reducer_deterministic": true,
+    "reducer_effect_free": true,
+    "journal": "flrh_runtime_candidate.control_store.ControlJournal",
+    "journal_append_only": true,
+    "lease_fenced": true,
+    "journal_verification_binds_run_metadata": true,
+    "post_hoc_verifier_attests_lease_history": false,
+    "same_identity_same_content_is_idempotent": true,
+    "same_identity_different_content_is_conflict": true,
+    "succeeded_and_terminal_receipt_are_atomic": true,
+    "transitions": [
+      {"from": "INIT", "event": "START", "to": "INGEST"},
+      {"from": "INGEST", "event": "EVENT_ACCEPTED", "to": "STABILIZE"},
+      {"from": "STABILIZE", "event": "EPOCH_STABLE", "to": "PLAN_EFFECTS"},
+      {"from": "PLAN_EFFECTS", "event": "EFFECT_AUTHORIZED", "to": "COMMIT_INTENT"},
+      {"from": "COMMIT_INTENT", "event": "INTENT_COMMITTED", "to": "EXECUTE"},
+      {"from": "EXECUTE", "event": "ATTEMPT_RECORDED", "to": "RECONCILE"},
+      {"from": "RECONCILE", "event": "EFFECT_RESULT_CONFIRMED", "to": "HONOR_PENDING_INTERRUPT"},
+      {"from": "HONOR_PENDING_INTERRUPT", "event": "NO_PENDING_INTERRUPT", "to": "INGEST"},
+      {"from": "INGEST", "event": "EVENT_ACCEPTED", "to": "STABILIZE"},
+      {"from": "STABILIZE", "event": "EPOCH_STABLE", "to": "PLAN_EFFECTS"},
+      {"from": "PLAN_EFFECTS", "event": "NO_EFFECTS", "to": "VERIFY_COMPLETION"},
+      {"from": "VERIFY_COMPLETION", "event": "VERIFIED_COMPLETE", "to": "SUCCEEDED"}
+    ],
+    "trace_claim": "OUTER_REDUCER_EXECUTION",
+    "outer_reducer_executed": true,
+    "stop_state": "SUCCEEDED",
+    "terminal_claim": "OUTER_CLOSED"
+  },
+  "receipt_reingestion": {
+    "source_kind": "ActionReceipt",
+    "ingress_kind": "AcceptedEvent",
+    "state_change_boundary": "flrh_kernel.step_f",
+    "logical_time": 2,
+    "mark_complete": true,
+    "effect_request": null,
+    "required_f_phase": "closed",
+    "required_effect_proposals": 0,
+    "required_l_fixpoint": "stable",
+    "required_lr_verdicts": 0,
+    "required_lr_command": null
+  },
+  "completion_verification": {
+    "producer_self_report_is_sufficient": false,
+    "independent_verifier": "scripts/m4d_verifier.py",
+    "required_checks": [
+      "action_receipt_digest_matches_reingested_observation",
+      "receipt_event_reexecutes_through_public_f",
+      "closed_f_phase_has_no_effect_proposals",
+      "public_l_fixpoint_is_stable",
+      "empty_lr_projection_has_no_command",
+      "durable_effect_report_has_no_pending_or_unknown_effect",
+      "resolved_composition_is_equivalent_with_no_forbidden_delta",
+      "effect_producer_is_not_completion_verifier",
+      "preterminal_control_prefix_is_independently_reverified"
+    ],
+    "post_terminal_verification": [
+      "succeeded_and_terminal_receipt_committed_atomically",
+      "full_control_journal_and_terminal_receipt_reverified_post_commit"
+    ],
+    "completion_guard_reads": [
+      "independent_receipt_closed",
+      "no_unknown_effects"
+    ]
+  },
+  "constraints": {
+    "adapter_profile": "FakeAdapter",
+    "event_profile": "single_initial_event_plus_one_receipt_event",
+    "max_pending_intents": 1,
+    "max_attempts_per_intent": 3,
+    "control_events_reduced_per_step": 1,
+    "control_reopen_after_sequences": [7, 9, 11],
+    "replay_modes": ["happy", "crash_after_external_success"],
+    "external_exactly_once_claim": false
+  },
+  "prompt_context_policy": {
+    "hard_token_limit": false,
+    "required_rule_truncation": false,
+    "fail_on_prompt_token_count": false,
+    "runtime_safety_budgets_are_separate": true
+  },
+  "verification": {
+    "fixture": "fixtures/m4d/cases.json",
+    "validator": "scripts/validate_m4d.py",
+    "expected_success_paths": 2,
+    "expected_control_transitions_per_success": 12,
+    "expected_negative_cases": 8,
+    "expected_adversarial_subcases": 11,
+    "status_until_named_receipt": "PROPOSED_PENDING_MEASUREMENT"
+  },
+  "typed_failures": [
+    "CompositionError",
+    "ControlConflictError",
+    "ControlFenceError",
+    "ControlJournalError",
+    "M4DVerificationFailure"
+  ],
+  "non_claims": [
+    "a general F/L/R/H runtime or broad workflow framework",
+    "multi-event or multi-effect scheduling",
+    "a plugin registry, service locator, or dynamic component discovery",
+    "behavioral independence or code provenance for an arbitrary caller-supplied production profile",
+    "a real destination or real policy-authority integration",
+    "exactly-once delivery or mutation in an external system",
+    "distributed control-journal consensus or high availability",
+    "upgrade compatibility for in-flight runs",
+    "production and harness equivalence beyond the declared resolved-composition receipt",
+    "production readiness, security certification, or operational SLOs",
+    "two independent real consumers or engine promotion",
+    "package publication, release, license, or repository-visibility authority",
+    "comparative efficacy, performance superiority, originality, or Lakatos progress"
+  ],
+  "completion_boundary": "PROPOSED only; one bounded singleton profile executes the pinned outer reducer through twelve transitions, reingests one FakeAdapter ActionReceipt, and can reach durable SUCCEEDED only with a distinct completion verifier and no pending or unknown effect. This is not a reusable-engine promotion, production evidence, real-adapter evidence, or an external exactly-once claim."
+}

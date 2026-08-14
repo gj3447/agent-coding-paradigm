@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/gj3447/agent-coding-paradigm/spec/schema/m4d-manifest.v1.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "status",
+    "profile_id",
+    "owned_closure",
+    "schema_bindings",
+    "inherited_sha256_pins",
+    "fixture",
+    "reference_implementation",
+    "validation_entrypoint",
+    "documentation",
+    "completion_boundary"
+  ],
+  "properties": {
+    "schema_version": {"const": "m4d-manifest/v1"},
+    "status": {"const": "PROPOSED_PENDING_MEASUREMENT"},
+    "profile_id": {"const": "flrh-m4d-single-effect-outer-closure/1"},
+    "owned_closure": {
+      "const": [
+        "docs/M4D_OUTER_CLOSURE.md",
+        "fixtures/m4d/cases.json",
+        "research/EXTERNAL_DURABLE_RUNTIME_COMPARISON_2026-08-11.md",
+        "scripts/m4d_fixtures.py",
+        "scripts/m4d_verifier.py",
+        "scripts/run_m4d_replay.py",
+        "scripts/validate_m4d.py",
+        "spec/m4d-manifest.v1.json",
+        "spec/m4d-outer-closure-contract.v1.json",
+        "spec/schema/m4d-fixtures.v1.schema.json",
+        "spec/schema/m4d-manifest.v1.schema.json",
+        "spec/schema/m4d-outer-closure-contract.v1.schema.json",
+        "src/flrh_control/__init__.py",
+        "src/flrh_control/control.py",
+        "src/flrh_runtime_candidate/__init__.py",
+        "src/flrh_runtime_candidate/composition.py",
+        "src/flrh_runtime_candidate/control_store.py",
+        "src/flrh_runtime_candidate/ports.py",
+        "tests/test_m4d_candidate_gate.py",
+        "tests/test_m4d_composition.py",
+        "tests/test_m4d_control.py",
+        "tests/test_m4d_outer_closure.py"
+      ]
+    },
+    "schema_bindings": {
+      "const": [
+        {"artifact": "spec/m4d-outer-closure-contract.v1.json", "schema": "spec/schema/m4d-outer-closure-contract.v1.schema.json"},
+        {"artifact": "spec/m4d-manifest.v1.json", "schema": "spec/schema/m4d-manifest.v1.schema.json"},
+        {"artifact": "fixtures/m4d/cases.json", "schema": "spec/schema/m4d-fixtures.v1.schema.json"}
+      ]
+    },
+    "inherited_sha256_pins": {
+      "type": "array",
+      "minItems": 10,
+      "maxItems": 10,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["artifact", "sha256"],
+        "properties": {
+          "artifact": {"type": "string", "minLength": 1},
+          "sha256": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}
+        }
+      }
+    },
+    "fixture": {"const": "fixtures/m4d/cases.json"},
+    "reference_implementation": {
+      "const": [
+        "src/flrh_control/control.py",
+        "src/flrh_runtime_candidate/composition.py",
+        "src/flrh_runtime_candidate/control_store.py",
+        "scripts/m4d_verifier.py"
+      ]
+    },
+    "validation_entrypoint": {"const": "scripts/validate_m4d.py"},
+    "documentation": {
+      "const": [
+        "docs/M4D_OUTER_CLOSURE.md",
+        "research/EXTERNAL_DURABLE_RUNTIME_COMPARISON_2026-08-11.md"
+      ]
+    },
+    "completion_boundary": {"const": "PROPOSED candidate evidence only. The owned closure may demonstrate one bounded FakeAdapter outer-control path to SUCCEEDED after receipt reingestion and independent verification. It does not establish a general runtime, real-destination safety, external exactly-once behavior, production readiness, two real consumers, or engine promotion."}
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/gj3447/agent-coding-paradigm/spec/schema/m4d-fixtures.v1.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "status", "profile_id", "replay_modes", "control_reopen_after_sequences", "fsm_trace", "expected", "negative_cases"],
+  "properties": {
+    "schema_version": {"const": "m4d-fixtures/v1"},
+    "status": {"const": "PROPOSED_PENDING_MEASUREMENT"},
+    "profile_id": {"const": "flrh-m4d-single-effect-outer-closure/1"},
+    "replay_modes": {"const": ["happy", "crash_after_external_success"]},
+    "control_reopen_after_sequences": {"const": [7, 9, 11]},
+    "fsm_trace": {"const": [
+      {"from": "INIT", "event": "START", "to": "INGEST"},
+      {"from": "INGEST", "event": "EVENT_ACCEPTED", "to": "STABILIZE"},
+      {"from": "STABILIZE", "event": "EPOCH_STABLE", "to": "PLAN_EFFECTS"},
+      {"from": "PLAN_EFFECTS", "event": "EFFECT_AUTHORIZED", "to": "COMMIT_INTENT"},
+      {"from": "COMMIT_INTENT", "event": "INTENT_COMMITTED", "to": "EXECUTE"},
+      {"from": "EXECUTE", "event": "ATTEMPT_RECORDED", "to": "RECONCILE"},
+      {"from": "RECONCILE", "event": "EFFECT_RESULT_CONFIRMED", "to": "HONOR_PENDING_INTERRUPT"},
+      {"from": "HONOR_PENDING_INTERRUPT", "event": "NO_PENDING_INTERRUPT", "to": "INGEST"},
+      {"from": "INGEST", "event": "EVENT_ACCEPTED", "to": "STABILIZE"},
+      {"from": "STABILIZE", "event": "EPOCH_STABLE", "to": "PLAN_EFFECTS"},
+      {"from": "PLAN_EFFECTS", "event": "NO_EFFECTS", "to": "VERIFY_COMPLETION"},
+      {"from": "VERIFY_COMPLETION", "event": "VERIFIED_COMPLETE", "to": "SUCCEEDED"}
+    ]},
+    "expected": {"const": {
+      "status": "OUTER_CLOSED",
+      "outer_fsm_stop_state": "SUCCEEDED",
+      "outer_reducer_executed": true,
+      "control_transition_count": 12,
+      "receipt_reingested": true,
+      "closed_f_phase": "closed",
+      "empty_lr_command": true,
+      "completion_verified_independently": true,
+      "pending_effect_count": 0,
+      "unknown_effect_count": 0,
+      "destination_mutation_count": 1,
+      "exactly_once_external_claim": false
+    }},
+    "negative_cases": {"const": [
+      "producer_self_report_cannot_complete",
+      "pending_effect_cannot_complete",
+      "unknown_effect_cannot_complete",
+      "forged_action_receipt_cannot_complete",
+      "inconclusive_composition_cannot_complete",
+      "effect_producer_cannot_be_completion_verifier",
+      "duplicate_event_id_with_different_event_conflicts",
+      "terminal_state_rejects_new_event"
+    ]}
+  }
+}
