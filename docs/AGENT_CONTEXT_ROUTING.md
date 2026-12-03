@@ -5,7 +5,9 @@
 
 ## Decision
 
-The repository uses one root `AGENTS.md` as a compact constitution and router.
+The root `AGENTS.md` directs every task to the [project constitution](../CONSTITUTION.md)
+and selects the additional sources required for the task. Both root documents
+are included in the context observation for every route.
 It does not add nested auto-loaded instruction files. Detailed FLR-H semantic
 invariants live in `agent-rules/semantic-invariants.md` and are loaded only for
 semantic, runtime, conformance, fault, evidence, or consumer-sample work.
@@ -45,7 +47,10 @@ python3 -m unittest tests.test_agent_rule_routes -v
 
 The checker fails on schema drift, missing or duplicate rule IDs, a wrong route
 union, irrelevant preloading in a frozen fixture, instruction truncation, or a
-hard prompt-token limit. A deliberately large but relevant rule source must be
+hard prompt-token limit. The routing fixture pins the constitution and the lines
+that define GOV and RT rules, so a reversal of RT9 also fails with its ID intact.
+An intentional amendment updates its pin and the corresponding behavior checks.
+A deliberately large but relevant rule source must be
 accepted and merely observed.
 
 ## Quality-first A/B protocol

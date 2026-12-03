@@ -18,6 +18,33 @@ ROUTES = json.loads((ROOT / "agent-rules/routes.v1.json").read_text(encoding="ut
 
 
 class AgentRuleRouteTests(unittest.TestCase):
+    def test_constitution_is_always_read_even_on_the_mechanical_route(self) -> None:
+        report = CHECKER.validate()
+        case = next(case for case in report["cases"] if case["routes"] == ["root_only"])
+        self.assertEqual(ROUTES["constitution_source"], "CONSTITUTION.md")
+        self.assertEqual(report["constitution"]["path"], ROUTES["constitution_source"])
+        self.assertEqual(case["context_observation"]["bytes"],
+                         report["root_observation"]["bytes"] + report["constitution"]["bytes"])
+
+    def test_constitution_cannot_disappear_or_lose_its_entrypoint(self) -> None:
+        entrypoint = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        for path, replacement in (
+            ("CONSTITUTION.md", ""),
+            ("AGENTS.md", entrypoint.replace("](CONSTITUTION.md)", "](missing.md)")),
+        ):
+            with self.subTest(path=path), self.assertRaises(AssertionError):
+                CHECKER.validate(source_text_overrides={path: replacement})
+
+    def test_an_inverted_rule_with_the_same_id_is_rejected(self) -> None:
+        for path, before, after in (
+            ("agent-rules/semantic-invariants.md", "cannot be the sole verifier", "can be the sole verifier"),
+            ("AGENTS.md", "Require explicit user direction", "Infer user direction"),
+        ):
+            source = (ROOT / path).read_text(encoding="utf-8")
+            self.assertEqual(source.count(before), 1)
+            with self.subTest(path=path), self.assertRaisesRegex(AssertionError, "rule text drift"):
+                CHECKER.validate(source_text_overrides={path: source.replace(before, after)})
+
     def test_routing_contract_is_admitted_without_prompt_cap(self) -> None:
         report = CHECKER.validate()
         self.assertEqual("PROPOSED_ROUTING_ADMISSION", report["status"])

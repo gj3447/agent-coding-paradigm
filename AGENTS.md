@@ -1,5 +1,7 @@
 # Repository operating contract
 
+Read the [project constitution](CONSTITUTION.md) in full before selecting a task route. Its four articles apply to every route.
+
 ## Boundary
 
 This repository is a research incubator for the provisional FLR-H application-runtime profile. Keep sourced mechanisms, local synthesis, executable evidence, and efficacy claims distinct. Jaebaeman, planning/dispatch mythology, a universal soup graph, ambient effects inside pure kernels, and exactly-once claims for external systems are out of scope.

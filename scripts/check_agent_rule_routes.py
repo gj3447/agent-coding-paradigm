@@ -51,6 +51,13 @@ def _source_text(path: str, overrides: Mapping[str, str]) -> str:
     return candidate.read_text(encoding="utf-8")
 
 
+def _check_rule_text(path: str, text: str, pins: Mapping[str, str]) -> None:
+    # Pin the definitions. Explanations outside these lines can grow freely.
+    definitions = "\n".join(line for line in text.splitlines() if RULE_ID_RE.search(line))
+    _require(hashlib.sha256(definitions.encode("utf-8")).hexdigest() == pins[path],
+             f"constitutional rule text drift: {path}")
+
+
 def validate(
     routes_document: dict[str, Any] | None = None,
     cases_document: dict[str, Any] | None = None,
@@ -79,9 +86,19 @@ def validate(
     _require(routes_document["resolution"]["manifest_closure_semantics"] == "integrity_evidence_not_preload", "manifest closure became preload")
 
     agent_text = _source_text("AGENTS.md", overrides)
+    _require("Read the [project constitution](CONSTITUTION.md) in full" in agent_text,
+             "missing constitution instruction in AGENTS.md")
+    constitution_path = routes_document.get("constitution_source", "CONSTITUTION.md")
+    constitution = _source_text(constitution_path, overrides)
+    constitution_record = {"path": constitution_path, **_metrics(constitution)}
+    pins = cases_document.get("constitution_v1")
+    if pins is None:
+        pins = _load(CASES_PATH)["constitution_v1"]
+    _require(constitution_record["sha256"] == pins["text_sha256"], "constitution v1 text drift")
     always_ids = RULE_ID_RE.findall(agent_text)
     _require(always_ids == routes_document["always_rule_ids"], "always-on rule ID drift")
     _require(len(always_ids) == len(set(always_ids)), "duplicate always-on rule ID")
+    _check_rule_text("AGENTS.md", agent_text, pins["rule_text_sha256"])
 
     routes = {route["route_id"]: route for route in routes_document["routes"]}
     _require(len(routes) == len(routes_document["routes"]), "duplicate route ID")
@@ -108,13 +125,15 @@ def validate(
                 for rule_id in RULE_ID_RE.findall(text):
                     _require(rule_id not in rule_owners, f"duplicate rule ID {rule_id} in {path} and {rule_owners.get(rule_id)}")
                     rule_owners[rule_id] = path
+                if path == "agent-rules/semantic-invariants.md":
+                    _check_rule_text(path, text, pins["rule_text_sha256"])
 
         required = {rule_id for route_id in selected for rule_id in routes[route_id]["required_rule_ids"]}
         _require(required <= set(rule_owners), f"required rule source missing: {case['case_id']}")
         _require(set(case["must_include_rule_ids"]) <= set(rule_owners), f"fixture include rule missing: {case['case_id']}")
         _require(not (set(case["must_exclude_rule_ids"]) & set(rule_owners)), f"irrelevant rule preloaded: {case['case_id']}")
 
-        total_text = agent_text + "".join(_source_text(path, overrides) for path in source_paths)
+        total_text = agent_text + constitution + "".join(_source_text(path, overrides) for path in source_paths)
         reports.append(
             {
                 "case_id": case["case_id"],
@@ -133,6 +152,7 @@ def validate(
         "hard_prompt_token_limit": False,
         "truncation_allowed": False,
         "root_observation": _metrics(agent_text),
+        "constitution": constitution_record,
         "case_count": len(reports),
         "cases": reports,
     }

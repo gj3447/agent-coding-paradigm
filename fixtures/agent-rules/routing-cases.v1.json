@@ -1,6 +1,13 @@
 {
   "schema_version": "agent-rule-routing-cases/v1",
   "epistemic_status": "PROPOSED",
+  "constitution_v1": {
+    "text_sha256": "b2e4a4c15967bebd77bf9b60514abc24b981ebe231062f9c8e3b51c703825833",
+    "rule_text_sha256": {
+      "AGENTS.md": "d2a132a5b915c264bdb913232a9fc3acc743317cca70a65d739baa1749536bf5",
+      "agent-rules/semantic-invariants.md": "de434cf314c64aa071be4cd13d53a2abebbac36c33d27c7ada8d672e3a8a3e9f"
+    }
+  },
   "cases": [
     {
       "case_id": "route-case:mechanical-doc-edit",

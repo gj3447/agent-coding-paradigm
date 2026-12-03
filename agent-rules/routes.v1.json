@@ -1,6 +1,7 @@
 {
   "schema_version": "agent-rule-routes/v1",
   "epistemic_status": "PROPOSED",
+  "constitution_source": "CONSTITUTION.md",
   "always_rule_ids": ["GOV1", "GOV2", "GOV3", "GOV4"],
   "context_policy": {
     "quality_first": true,

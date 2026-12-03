@@ -23,7 +23,7 @@ M1, M2, and M3 subsequently added three bounded sibling implementation results w
 
 ## Lakatos framing
 
-The dedicated LakatoTree programme currently carries this hard core:
+The [project constitution](../CONSTITUTION.md) adopts the four principles of the dedicated LakatoTree programme:
 
 1. execution closure, not a tool-call trace or model assertion, defines completed work;
 2. Harness control is intrinsic rather than an optional wrapper;
