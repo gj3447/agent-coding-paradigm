@@ -2,6 +2,8 @@
 
 함수형·논리형·반응형 프로그래밍을 durable Harness와 typed graph engineering으로 결합하는 agent runtime 연구 저장소.
 
+완료 판정, 하네스의 책임, F·L·R의 결합, 효능 비교에 적용하는 네 원칙은 [에이전트 코딩 패러다임 헌법](CONSTITUTION.md)에 있다.
+
 > Status: **RESEARCH INCUBATOR / M1–M3 + DIRECT L-R MEASURED / TYPESCRIPT EFFECT INTEGRATIONS PROPOSED / ENGINE DEFERRED / EFFICACY UNSUPPORTED**
 >
 > Working profile: **FLR-H** — Functional, Logic, Reactive, Harness
